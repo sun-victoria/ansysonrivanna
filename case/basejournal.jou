@@ -86,10 +86,12 @@
 ;-----------Hybrid Initialialization
 /solve/initialize/hyb-initialization
 
-;-----------Solve
-/solve/iterate 11999
-
 ;-----------Write Case Data
 /file/write-case-data "DATresults.cas"
 /file/write-data "DATresults.dat"
 
+/file/auto-save/case-frequency "if-case-is-modified"
+/file/auto-save/data-frequency 3000
+
+;-----------Solve
+/solve/iterate 9000
