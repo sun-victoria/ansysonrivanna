@@ -1,0 +1,95 @@
+/file/read-case optimized_shape_v1.msh.h5
+
+; Variables 
+(define mach 7.520895304)
+(define aoa-deg 0.346837286)
+(define beta 2.669595377)
+(define vx 0.99889643)
+(define vy -0.046576372)
+(define vz 0.006046846)
+(define temp 300)
+(define dens 0.9)
+(define pres 600)
+(define visc 3.4)
+(define sos 347.1887095)
+(define velocity 2611.169935)
+
+; Convert degrees to radians
+(define aoa (* aoa-deg (/ 3.141592653589793 180.0)))
+(define beta (* beta (/ 3.141592653589793 180.0)))
+
+; Flow direction components
+(define flow-x 0.99889643)
+(define flow-y -0.046576372)
+(define flow-z 0.006046846)
+
+;-----------Solver set-up
+/define/models/solver/density-based yes
+/define/models/viscous/kw-sst yes
+
+;-----------Material selection
+/define/materials/change-create air air yes ideal-gas no no no no no no 
+
+;-----------Boundary Conditions
+;inlet - may not need first line if geometry takes care of changing velocity to pressure far field
+/define/boundary-conditions/modify-zones/zone-type inlet pressure-far-field
+/define/boundary-conditions/pressure-far-field inlet no 600 no 7.520895304 no 300 yes no 0.99889643 no -0.046576372 no 0.006046846 no no yes 5 10
+
+;outlet
+/define/boundary-conditions/pressure-outlet outlet yes no 10 no 300 yes yes no 1 no 0 no 0 no no yes 5 10 yes yes no no no
+
+;symmetry
+/define/boundary-conditions/symmetry symmetry
+
+;vehicle---- CHANGE BACK TO VEHICLE NOT BODY!!!
+/define/boundary-conditions/wall vehicle no 0 no 0 no yes convection no 50 no 300 no no no no 0 no 0.5 no 1 
+
+;-----------Reference Values
+/report/reference-values/area 0.0064997 
+/report/reference-values/density 0.9
+/report/reference-values/enthalpy 1736426.35 
+/report/reference-values/length 0.997 
+/report/reference-values/pressure 600
+/report/reference-values/temperature 300 
+/report/reference-values/velocity 2611.169935 
+/report/reference-values/viscosity 3.4 
+/report/reference-values/yplus 1 
+
+;-----------Report Def Forces and Moment (Vehicle Dynamics)
+/solve/report-definitions/add lift_force lift average-over 1 force-vector 0 0 1 scaled? no thread-names vehicle () per-zone? no quit 
+/solve/report-definitions/add lift_coeff lift average-over 1 force-vector 0 0 1 per-zone? no scaled? yes thread-names vehicle () quit 
+/solve/report-definitions/add drag_force drag average-over 1 force-vector 1 0 0 per-zone? no scaled? no thread-names vehicle () quit 
+/solve/report-definitions/add drag_coeff drag average-over 1 force-vector 1 0 0 per-zone? no scaled? yes thread-names vehicle () quit 
+/solve/report-definitions/add moment moment average-over 1 mom-axis 0 1 0 mom-center 0 0 0 per-zone? no scaled? no thread-names vehicle () quit 
+/solve/report-definitions/add yaw_mom moment average-over 1 mom-axis 0 0 -1 mom-center 0 0 0 per-zone? no scaled? no thread-names vehicle () quit 
+/solve/report-definitions/add roll_mom moment average-over 1 mom-axis -1 0 0 mom-center 0 0 0 per-zone? no scaled? no thread-names vehicle () quit
+
+/solve/report-files/add DATdrag_force report-defs drag_force () quit 
+/solve/report-files/add DATdrag_coeff report-defs drag_coeff () quit 
+/solve/report-files/add DATlift_force report-defs lift_force () quit 
+/solve/report-files/add DATlift_coeff report-defs lift_coeff () quit 
+/solve/report-files/add DATpitch-mom report-defs moment () quit 
+/solve/report-files/add DATyaw-mom report-defs yaw_mom () quit 
+/solve/report-files/add DATroll_mom report-defs roll_mom () quit 
+
+;------------Report Def Heat Transfer
+/solve/report-definitions/add q flux-heattransfer average-over 1 per-zone? no report-type flux-heattransfer zone-names vehicle () quit
+/solve/report-files/add heat_t report-defs q () quit
+
+;------------Courant #
+/solve/set/courant-number 0.09
+
+;-----------Automatic Adaption
+/mesh/adapt/predefined-criteria/aerodynamics/error-based/pressure-hessian-indicator
+/mesh/adapt/manage-criteria/edit/pressure_hessian_0 frequency 3000 () quit
+
+;-----------Hybrid Initialialization
+/solve/initialize/hyb-initialization
+
+;-----------Solve
+/solve/iterate 11999
+
+;-----------Write Case Data
+/file/write-case-data "DATresults.cas"
+/file/write-data "DATresults.dat"
+

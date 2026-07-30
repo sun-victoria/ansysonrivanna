@@ -1,0 +1,4 @@
+ Error in the fluent (fluent) process : fatal error / disconnected (EOF on command stream).
+
+Operation stopped.
+[2026-05-08T15:59:40.906] error: Detected 2 oom_kill events in StepId=12680245.batch. Some of the step tasks have been OOM Killed.
