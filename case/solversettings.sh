@@ -18,15 +18,17 @@ courant_number=0.09 # Refer to whatever you want for best practice
 ### ------- Boundary Conditions ------- ###
 # Note: when meshing in the ANSYS Meshing application, use must use the following naming convention
 # inlet
-inlet_type="pressure-far-field" # Note: need to check other boundary types
+inlet_type="pressure-far-field" # pressure-far-field | pressure-inlet | velocity-inlet
 
 # outlet
-outlet_type="pressure-outlet" # Note: need to check other boundary types
+outlet_type="pressure-outlet" # outflow | pressure-outlet
 
 # symmetry
 sym_flag=true # true/false
 
 # vehicle
+wall_type="convection" # convection | heat-flux | temperature
+material="aluminum" # Refer to ANSYS documentation for valid materials
 
 
 ### ------- Reference Values ------- ###
